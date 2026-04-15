@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abdominal Cases - MSc PA Clinical Reasoning</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161921;
+    --surface2: #1e2330;
+    --border: #2a3045;
+    --accent1: #e8734a;
+    --accent2: #4a9eed;
+    --accent3: #6bd68b;
+    --accent4: #e8c84a;
+    --warn: #e84a4a;
+    --text: #e8eaf0;
+    --text-muted: #7a8099;
+    --text-dim: #4a5068;
+    --radius: 12px;
+    --radius-sm: 7px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .app-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .app-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--accent1);
+    letter-spacing: 0.01em;
+  }
+  .app-header .subtitle {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .case-nav {
+    display: flex;
+    gap: 8px;
+  }
+  .nav-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { border-color: var(--accent1); color: var(--text); }
+  .nav-btn.active { background: var(--accent1); border-color: var(--accent1); color: #fff; font-weight: 600; }
+
+  /* MAIN LAYOUT */
+  .app-body {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 36px 24px 80px;
+  }
+
+  /* CASE SCREEN */
+  .case-screen { display: none; }
+  .case-screen.visible { display: block; }
+
+  /* CASE HEADER CARD */
+  .case-header-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .case-header-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .case-1 .case-header-card::before { background: linear-gradient(90deg, var(--accent2), var(--accent3)); }
+  .case-2 .case-header-card::before { background: linear-gradient(90deg, var(--accent4), var(--accent1)); }
+  .case-3 .case-header-card::before { background: linear-gradient(90deg, var(--warn), #e8734a); }
+  .case-4 .case-header-card::before { background: linear-gradient(90deg, var(--accent3), var(--accent2)); }
+
+  .case-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .case-1 .case-tag { background: rgba(74,158,237,0.15); color: var(--accent2); border: 1px solid rgba(74,158,237,0.3); }
+  .case-2 .case-tag { background: rgba(232,200,74,0.15); color: var(--accent4); border: 1px solid rgba(232,200,74,0.3); }
+  .case-3 .case-tag { background: rgba(232,74,74,0.15); color: var(--warn); border: 1px solid rgba(232,74,74,0.3); }
+  .case-4 .case-tag { background: rgba(107,214,139,0.15); color: var(--accent3); border: 1px solid rgba(107,214,139,0.3); }
+
+  .patient-banner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .patient-avatar {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    flex-shrink: 0;
+  }
+  .case-1 .patient-avatar { background: rgba(74,158,237,0.1); border: 2px solid rgba(74,158,237,0.3); }
+  .case-2 .patient-avatar { background: rgba(232,200,74,0.1); border: 2px solid rgba(232,200,74,0.3); }
+  .case-3 .patient-avatar { background: rgba(232,74,74,0.1); border: 2px solid rgba(232,74,74,0.3); }
+  .case-4 .patient-avatar { background: rgba(107,214,139,0.1); border: 2px solid rgba(107,214,139,0.3); }
+
+  .patient-info h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .patient-info p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  /* PROGRESS TRACKER */
+  .progress-track {
+    display: flex;
+    gap: 0;
+    margin-bottom: 28px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-step {
+    flex: 1;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-dim);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    transition: all 0.3s;
+    cursor: default;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.03em;
+  }
+  .progress-step:last-child { border-right: none; }
+  .progress-step.done { color: var(--accent3); background: rgba(107,214,139,0.07); }
+  .progress-step.active { color: var(--text); background: var(--surface2); font-weight: 600; }
+
+  /* CONTENT PANELS */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px 30px;
+    margin-bottom: 16px;
+    display: none;
+    animation: fadeUp 0.35s ease;
+  }
+  .panel.visible { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+  .panel h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .panel p { color: var(--text-muted); margin-bottom: 8px; }
+  .panel ul { color: var(--text-muted); padding-left: 20px; }
+  .panel ul li { margin-bottom: 5px; }
+
+  /* INFO GRID */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .info-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+  }
+  .info-item .label {
+    font-size: 0.72rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+  .info-item .value {
+    font-size: 0.92rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* VITALS ROW */
+  .vitals-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .vital-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .vital-chip.abnormal { border-color: rgba(232,74,74,0.4); color: var(--warn); background: rgba(232,74,74,0.08); }
+  .vital-chip.borderline { border-color: rgba(232,200,74,0.4); color: var(--accent4); background: rgba(232,200,74,0.08); }
+
+  /* DECISION POINT */
+  .decision-box {
+    background: linear-gradient(135deg, rgba(232,115,74,0.08), rgba(232,115,74,0.03));
+    border: 1px solid rgba(232,115,74,0.3);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin-bottom: 16px;
+  }
+  .decision-box .decision-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent1);
+    margin-bottom: 10px;
+  }
+  .decision-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  .decision-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .decision-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    line-height: 1.4;
+  }
+  .decision-btn:hover { border-color: var(--accent1); color: var(--text); background: rgba(232,115,74,0.06); }
+  .decision-btn.correct { border-color: var(--accent3); color: var(--accent3); background: rgba(107,214,139,0.08); }
+  .decision-btn.incorrect { border-color: var(--warn); color: var(--warn); background: rgba(232,74,74,0.08); }
+  .decision-btn.reveal-correct { border-color: var(--accent3); color: var(--accent3); background: rgba(107,214,139,0.08); }
+  .decision-btn:disabled { cursor: default; }
+
+  /* FEEDBACK BOX */
+  .feedback-box {
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    margin-top: 12px;
+    font-size: 0.88rem;
+    display: none;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct-fb { background: rgba(107,214,139,0.08); border: 1px solid rgba(107,214,139,0.3); color: var(--accent3); }
+  .feedback-box.incorrect-fb { background: rgba(232,74,74,0.08); border: 1px solid rgba(232,74,74,0.3); color: #ff8a8a; }
+
+  /* INVESTIGATION RESULTS */
+  .results-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 0.88rem;
+  }
+  .results-table th {
+    text-align: left;
+    padding: 8px 14px;
+    background: var(--surface2);
+    color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .results-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .results-table tr:last-child td { border-bottom: none; }
+  .result-abnormal { color: var(--warn) !important; font-weight: 600; }
+  .result-borderline { color: var(--accent4) !important; font-weight: 600; }
+
+  /* DIAGNOSIS REVEAL */
+  .diagnosis-card {
+    background: linear-gradient(135deg, rgba(107,214,139,0.1), rgba(74,158,237,0.05));
+    border: 1px solid rgba(107,214,139,0.3);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 16px;
+  }
+  .diagnosis-card .dx-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent3);
+    margin-bottom: 8px;
+  }
+  .diagnosis-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  /* TEACHING SUMMARY */
+  .teaching-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px 30px;
+    margin-bottom: 16px;
+  }
+  .teaching-section {
+    margin-bottom: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .teaching-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .teaching-section h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .teaching-section.key h4 { color: var(--accent2); }
+  .teaching-section.pitfall h4 { color: var(--accent4); }
+  .teaching-section.redflag h4 { color: var(--warn); }
+  .teaching-section.mgmt h4 { color: var(--accent3); }
+  .teaching-section ul { padding-left: 18px; }
+  .teaching-section li { color: var(--text-muted); margin-bottom: 5px; font-size: 0.9rem; }
+
+  /* ANALOGY BOX */
+  .analogy-box {
+    background: rgba(74,158,237,0.06);
+    border-left: 3px solid var(--accent2);
+    padding: 14px 18px;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin-top: 10px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* ACTION BUTTONS */
+  .action-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--accent1);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary:hover { background: #d4623a; transform: translateY(-1px); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 12px 24px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--text-muted); color: var(--text); }
+  .btn-next-case {
+    background: linear-gradient(135deg, var(--accent2), var(--accent3));
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-next-case:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  /* HOME SCREEN */
+  .home-screen { display: none; }
+  .home-screen.visible { display: block; }
+  .home-hero {
+    text-align: center;
+    padding: 60px 20px 40px;
+  }
+  .home-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .home-hero p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    max-width: 520px;
+    margin: 0 auto 36px;
+  }
+  .case-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .case-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+  .case-card:hover { transform: translateY(-3px); border-color: var(--accent1); }
+  .case-card .card-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    opacity: 0.07;
+    position: absolute;
+    top: 10px;
+    right: 16px;
+    line-height: 1;
+  }
+  .case-card .card-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .case-card .card-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .case-card .card-patient {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .card-c1 .card-type { color: var(--accent2); }
+  .card-c2 .card-type { color: var(--accent4); }
+  .card-c3 .card-type { color: var(--warn); }
+  .card-c4 .card-type { color: var(--accent3); }
+  .card-c1 { border-top: 2px solid var(--accent2); }
+  .card-c2 { border-top: 2px solid var(--accent4); }
+  .card-c3 { border-top: 2px solid var(--warn); }
+  .card-c4 { border-top: 2px solid var(--accent3); }
+
+  /* COMPLETE SCREEN */
+  .complete-screen { display: none; text-align: center; padding: 60px 20px; }
+  .complete-screen.visible { display: block; }
+  .complete-screen h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    color: var(--accent3);
+    margin-bottom: 12px;
+  }
+  .score-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 3rem;
+    color: var(--text);
+    margin: 20px 0;
+  }
+  .score-display span { color: var(--accent1); }
+
+  /* SCORE BADGE */
+  .score-badge {
+    position: fixed;
+    top: 18px;
+    right: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    z-index: 200;
+  }
+  .score-badge .pts { color: var(--accent1); font-weight: 600; }
+
+  @media (max-width: 600px) {
+    .decision-options { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr; }
+    .case-cards { grid-template-columns: 1fr; }
+    .app-header { flex-direction: column; gap: 12px; padding: 14px 16px; }
+    .case-nav { flex-wrap: wrap; }
+    .home-hero h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="score-badge">Score: <span class="pts" id="scoreDisplay">0</span> pts</div>
+
+<header class="app-header">
+  <div>
+    <h1>Abdominal Presentations</h1>
+    <div class="subtitle">MSc PA - Clinical Reasoning Cases</div>
+  </div>
+  <div class="case-nav">
+    <button class="nav-btn active" onclick="showHome()">Home</button>
+    <button class="nav-btn" id="nav1" onclick="goToCase(1)">Case 1</button>
+    <button class="nav-btn" id="nav2" onclick="goToCase(2)">Case 2</button>
+    <button class="nav-btn" id="nav3" onclick="goToCase(3)">Case 3</button>
+    <button class="nav-btn" id="nav4" onclick="goToCase(4)">Case 4</button>
+  </div>
+</header>
+
+<div class="app-body">
+
+  <!-- HOME -->
+  <div class="home-screen visible" id="homeScreen">
+    <div class="home-hero">
+      <h1>Patient Presentations<br>Abdominal Cases</h1>
+      <p>Four clinical cases covering abdominal distension and abdominal pain. Work through each case systematically - history, examination, investigations - then commit to a diagnosis before the reveal.</p>
+    </div>
+    <div class="case-cards">
+      <div class="case-card card-c1" onclick="goToCase(1)">
+        <div class="card-num">1</div>
+        <div class="card-type">Abdominal Distension</div>
+        <div class="card-title">Progressive Abdominal Swelling</div>
+        <div class="card-patient">58-year-old male</div>
+      </div>
+      <div class="case-card card-c2" onclick="goToCase(2)">
+        <div class="card-num">2</div>
+        <div class="card-type">Abdominal Distension</div>
+        <div class="card-title">Change in Bowel Habit + Weight Loss</div>
+        <div class="card-patient">72-year-old female</div>
+      </div>
+      <div class="case-card card-c3" onclick="goToCase(3)">
+        <div class="card-num">3</div>
+        <div class="card-type">Acute Abdominal Pain</div>
+        <div class="card-title">Sudden Onset RIF Pain</div>
+        <div class="card-patient">26-year-old female</div>
+      </div>
+      <div class="case-card card-c4" onclick="goToCase(4)">
+        <div class="card-num">4</div>
+        <div class="card-type">Acute Abdominal Pain</div>
+        <div class="card-title">Epigastric Pain + Vomiting</div>
+        <div class="card-patient">45-year-old male</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CASE 1 ==================== -->
+  <div class="case-screen case-1" id="case1">
+
+    <div class="case-header-card">
+      <div class="case-tag">Case 1 - Abdominal Distension</div>
+      <div class="patient-banner">
+        <div class="patient-avatar">&#128116;</div>
+        <div class="patient-info">
+          <h2>David, 58 years old</h2>
+          <p>Referred by GP with 6-week history of abdominal swelling. Presented to your urgent care clinic.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-track" id="prog1">
+      <div class="progress-step active" id="p1s1">History</div>
+      <div class="progress-step" id="p1s2">Examination</div>
+      <div class="progress-step" id="p1s3">Decision</div>
+      <div class="progress-step" id="p1s4">Investigations</div>
+      <div class="progress-step" id="p1s5">Diagnosis</div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="panel visible" id="c1-history">
+      <div class="panel-label">Presenting History</div>
+      <h3>History of Presenting Complaint</h3>
+      <p>David presents with gradual abdominal distension over the past 6 weeks. He describes his trousers no longer fitting and a sensation of fullness. He denies acute pain but reports a dull ache across the lower abdomen. No change in bowel habit reported. He has noticed some ankle swelling.</p>
+      <div class="info-grid">
+        <div class="info-item"><div class="label">Alcohol History</div><div class="value">30+ units/week for 20 years. Predominantly spirits. Still drinking daily.</div></div>
+        <div class="info-item"><div class="label">Past Medical History</div><div class="value">Type 2 diabetes (diet-controlled). No prior liver disease diagnosed.</div></div>
+        <div class="info-item"><div class="label">Drug History</div><div class="value">Metformin 500mg BD. NSAIDs (OTC ibuprofen, regular use).</div></div>
+        <div class="info-item"><div class="label">Social History</div><div class="value">Retired builder. Lives alone. Smokes 15 cigarettes/day. Limited diet.</div></div>
+        <div class="info-item"><div class="label">Systems Review</div><div class="value">Fatigue, reduced appetite, mild jaundice noticed by family. No haematemesis. No melaena.</div></div>
+        <div class="info-item"><div class="label">Family History</div><div class="value">Father died of "liver problems." Brother has alcohol dependence.</div></div>
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="revealPanel('c1-exam', 'p1s2', 1)">Proceed to Examination</button>
+      </div>
+    </div>
+
+    <!-- EXAMINATION -->
+    <div class="panel" id="c1-exam">
+      <div class="panel-label">Clinical Examination</div>
+      <h3>Examination Findings</h3>
+      <div class="vitals-row">
+        <div class="vital-chip">HR 94 bpm</div>
+        <div class="vital-chip borderline">BP 102/68 mmHg</div>
+        <div class="vital-chip">RR 16</div>
+        <div class="vital-chip">SpO2 97%</div>
+        <div class="vital-chip borderline">Temp 37.1C</div>
+      </div>
+      <div class="info-grid" style="margin-top:14px;">
+        <div class="info-item"><div class="label">General</div><div class="value">Jaundiced. Mildly confused. Cachectic appearance. Spider naevi visible on chest (x6).</div></div>
+        <div class="info-item"><div class="label">Hands / Peripheries</div><div class="value">Palmar erythema. Leukonychia. Dupuytren's contracture (right). Asterixis present.</div></div>
+        <div class="info-item"><div class="label">Abdomen - Inspection</div><div class="value">Grossly distended. Flanks full. Caput medusae visible. Umbilicus everted.</div></div>
+        <div class="info-item"><div class="label">Abdomen - Palpation</div><div class="value">Non-tender. Liver not palpable. Splenomegaly - 3cm below costal margin.</div></div>
+        <div class="info-item"><div class="label">Percussion</div><div class="value">Shifting dullness positive. Fluid thrill present.</div></div>
+        <div class="info-item"><div class="label">Lower Limbs</div><div class="value">Pitting oedema to mid-shin bilaterally. Reduced leg hair.</div></div>
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="showDecision(1)">Make Your Diagnosis</button>
+      </div>
+    </div>
+
+    <!-- DECISION -->
+    <div class="decision-box" id="c1-decision" style="display:none;">
+      <div class="decision-label">Clinical Decision Point</div>
+      <h3>What is the most likely diagnosis?</h3>
+      <div class="decision-options">
+        <button class="decision-btn" onclick="answerCase(1, this, false, 'Nephrotic syndrome can cause ascites and oedema, but would not explain the stigmata of chronic liver disease - jaundice, spider naevi, palmar erythema, caput medusae, or asterixis.')">Nephrotic syndrome</button>
+        <button class="decision-btn" onclick="answerCase(1, this, true, 'Correct. The combination of gross ascites, stigmata of chronic liver disease (spider naevi, palmar erythema, leukonychia, Dupuytren\'s, caput medusae), splenomegaly, jaundice, and asterixis in the context of 20+ years of heavy alcohol use is classic for decompensated liver cirrhosis.')">Decompensated liver cirrhosis with ascites</button>
+        <button class="decision-btn" onclick="answerCase(1, this, false, 'Cardiac failure can cause ascites and oedema, but the multiple stigmata of chronic liver disease and the alcohol history make cirrhosis far more likely. JVP elevation and cardiomegaly would be expected in heart failure.')">Congestive cardiac failure</button>
+        <button class="decision-btn" onclick="answerCase(1, this, false, 'Malignant ascites is possible and must be excluded, but the extensive stigmata of chronic liver disease and the prolonged alcohol history point strongly to cirrhosis as the primary diagnosis. A peritoneal tap would help differentiate.')">Malignant ascites</button>
+      </div>
+      <div class="feedback-box" id="c1-feedback"></div>
+    </div>
+
+    <!-- INVESTIGATIONS -->
+    <div class="panel" id="c1-investigations">
+      <div class="panel-label">Investigation Results</div>
+      <h3>Bloods and Imaging</h3>
+      <table class="results-table">
+        <tr><th>Test</th><th>Result</th><th>Reference Range</th></tr>
+        <tr><td>Haemoglobin</td><td class="result-abnormal">89 g/L</td><td>130-170 g/L</td></tr>
+        <tr><td>MCV</td><td class="result-abnormal">108 fL</td><td>80-100 fL</td></tr>
+        <tr><td>Platelets</td><td class="result-abnormal">88 x10^9/L</td><td>150-400 x10^9/L</td></tr>
+        <tr><td>ALT</td><td class="result-abnormal">112 U/L</td><td>7-40 U/L</td></tr>
+        <tr><td>AST</td><td class="result-abnormal">198 U/L</td><td>10-40 U/L</td></tr>
+        <tr><td>ALP</td><td class="result-borderline">142 U/L</td><td>30-130 U/L</td></tr>
+        <tr><td>Bilirubin</td><td class="result-abnormal">78 umol/L</td><td>3-17 umol/L</td></tr>
+        <tr><td>Albumin</td><td class="result-abnormal">21 g/L</td><td>35-50 g/L</td></tr>
+        <tr><td>PT / INR</td><td class="result-abnormal">INR 1.9</td><td>0.9-1.2</td></tr>
+        <tr><td>Sodium</td><td class="result-abnormal">128 mmol/L</td><td>135-145 mmol/L</td></tr>
+        <tr><td>Creatinine</td><td class="result-borderline">118 umol/L</td><td>60-110 umol/L</td></tr>
+        <tr><td>Ascitic tap (SAAG)</td><td class="result-abnormal">1.4 g/dL</td><td>SAAG &gt;1.1 = portal hypertension</td></tr>
+        <tr><td>Ultrasound abdomen</td><td colspan="2">Nodular, echogenic liver consistent with cirrhosis. Moderate-to-large volume ascites. Splenomegaly. No focal liver lesions identified.</td></tr>
+      </table>
+      <div class="action-row" style="margin-top:16px;">
+        <button class="btn-primary" onclick="revealPanel('c1-diagnosis', 'p1s5', 1)">Reveal Diagnosis and Teaching Points</button>
+      </div>
+    </div>
+
+    <!-- DIAGNOSIS -->
+    <div class="panel" id="c1-diagnosis">
+      <div class="diagnosis-card">
+        <div class="dx-label">Final Diagnosis</div>
+        <h2>Decompensated Liver Cirrhosis with Ascites</h2>
+        <p style="color:var(--text-muted);">Secondary to chronic alcohol excess. Child-Pugh Class C. Complicated by hyponatraemia, coagulopathy, thrombocytopaenia, and early hepatic encephalopathy (asterixis).</p>
+      </div>
+      <div class="teaching-section key">
+        <h4>Key Learning Points</h4>
+        <ul>
+          <li>The 5 F's of abdominal distension: Fat, Fluid, Flatus, Faeces, Foetus - always consider all five systematically.</li>
+          <li>SAAG (serum-ascites albumin gradient) greater than 1.1 g/dL confirms portal hypertension as the cause of ascites with approximately 97% accuracy.</li>
+          <li>Asterixis (flapping tremor) is a sign of hepatic encephalopathy - caused by impaired ammonia metabolism and cerebral dysfunction.</li>
+          <li>Hyponatraemia in cirrhosis is dilutional - caused by inappropriate ADH secretion, not salt depletion.</li>
+          <li>Thrombocytopaenia occurs due to portal hypertension causing splenic sequestration of platelets.</li>
+          <li>INR elevation reflects synthetic liver failure - the liver cannot produce clotting factors I, II, V, VII, IX, X.</li>
+        </ul>
+      </div>
+      <div class="teaching-section pitfall">
+        <h4>Common Exam Pitfalls</h4>
+        <ul>
+          <li>Do not confuse AST:ALT ratio - in alcoholic liver disease the ratio is typically greater than 2:1 (AST predominates). In viral hepatitis, ALT tends to be higher.</li>
+          <li>Splenomegaly in cirrhosis is due to portal hypertension, NOT a primary splenic pathology.</li>
+          <li>Macrocytosis (raised MCV) here reflects both alcohol toxicity and folate deficiency - not B12 deficiency alone.</li>
+        </ul>
+      </div>
+      <div class="teaching-section redflag">
+        <h4>Red Flags / Must-Not-Miss Complications</h4>
+        <ul>
+          <li>Spontaneous Bacterial Peritonitis (SBP) - fever, abdominal pain, or deteriorating encephalopathy in a patient with ascites mandates urgent diagnostic tap (neutrophil count greater than 250 cells/mm3).</li>
+          <li>Hepatorenal syndrome - rising creatinine in decompensated cirrhosis carries high mortality.</li>
+          <li>Hepatocellular carcinoma - all cirrhotic patients require 6-monthly ultrasound surveillance and AFP monitoring.</li>
+        </ul>
+      </div>
+      <div class="teaching-section mgmt">
+        <h4>Management Principles</h4>
+        <ul>
+          <li>Alcohol cessation - most important modifiable factor.</li>
+          <li>Spironolactone (aldosterone antagonist) first-line for ascites; add furosemide if insufficient response.</li>
+          <li>Fluid restriction if sodium below 125 mmol/L.</li>
+          <li>Therapeutic paracentesis for tense or refractory ascites - always cover with human albumin solution.</li>
+          <li>Lactulose for hepatic encephalopathy (reduces gut ammonia production).</li>
+          <li>Refer for transplant assessment if eligible.</li>
+        </ul>
+      </div>
+      <div class="analogy-box">
+        Teaching analogy: Think of the portal vein as a motorway. Cirrhosis is like a permanent roadblock - traffic (blood) backs up, spills into side roads (collaterals such as oesophageal varices and caput medusae), and the pressure in the whole system rises. Ascites is the result of fluid leaking out under that pressure, like water overflowing from a blocked drain.
+      </div>
+      <div class="action-row" style="margin-top:20px;">
+        <button class="btn-next-case" onclick="goToCase(2)">Next Case &rarr;</button>
+        <button class="btn-secondary" onclick="showHome()">Back to Home</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== CASE 2 ==================== -->
+  <div class="case-screen case-2" id="case2">
+
+    <div class="case-header-card">
+      <div class="case-tag">Case 2 - Abdominal Distension</div>
+      <div class="patient-banner">
+        <div class="patient-avatar">&#128113;</div>
+        <div class="patient-info">
+          <h2>Margaret, 72 years old</h2>
+          <p>Referred urgently by GP with 3-month history of progressive abdominal distension and change in bowel habit.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-track" id="prog2">
+      <div class="progress-step active" id="p2s1">History</div>
+      <div class="progress-step" id="p2s2">Examination</div>
+      <div class="progress-step" id="p2s3">Decision</div>
+      <div class="progress-step" id="p2s4">Investigations</div>
+      <div class="progress-step" id="p2s5">Diagnosis</div>
+    </div>
+
+    <div class="panel visible" id="c2-history">
+      <div class="panel-label">Presenting History</div>
+      <h3>History of Presenting Complaint</h3>
+      <p>Margaret presents with a 3-month history of progressive abdominal distension. She has noticed her clothes are tighter. She reports alternating constipation and loose stools over the same period, with occasional rectal bleeding she describes as mixed with stool rather than on the paper. She has lost approximately 8kg over 3 months without dieting.</p>
+      <div class="info-grid">
+        <div class="info-item"><div class="label">Bowel Symptoms</div><div class="value">Change in bowel habit for 3 months. Incomplete evacuation. Thin/ribbon stools recently.</div></div>
+        <div class="info-item"><div class="label">Systemic Symptoms</div><div class="value">Significant fatigue. Reduced appetite. 8kg weight loss over 3 months. Night sweats.</div></div>
+        <div class="info-item"><div class="label">Past Medical History</div><div class="value">Hypertension. Osteoporosis. Never had bowel screening (declined NHS invitations).</div></div>
+        <div class="info-item"><div class="label">Drug History</div><div class="value">Amlodipine 5mg OD. Alendronic acid weekly. No NSAIDs or aspirin.</div></div>
+        <div class="info-item"><div class="label">Family History</div><div class="value">Brother had bowel cancer aged 68. Mother had ovarian cancer.</div></div>
+        <div class="info-item"><div class="label">Social History</div><div class="value">Retired teacher. Lives with husband. Non-smoker. Occasional alcohol. Independent.</div></div>
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="revealPanel('c2-exam', 'p2s2', 2)">Proceed to Examination</button>
+      </div>
+    </div>
+
+    <div class="panel" id="c2-exam">
+      <div class="panel-label">Clinical Examination</div>
+      <h3>Examination Findings</h3>
+      <div class="vitals-row">
+        <div class="vital-chip">HR 82 bpm</div>
+        <div class="vital-chip">BP 138/84 mmHg</div>
+        <div class="vital-chip">RR 15</div>
+        <div class="vital-chip">SpO2 98%</div>
+        <div class="vital-chip">Temp 37.3C</div>
+      </div>
+      <div class="info-grid" style="margin-top:14px;">
+        <div class="info-item"><div class="label">General</div><div class="value">Pale. Cachectic. Mildly distressed. No jaundice. No lymphadenopathy.</div></div>
+        <div class="info-item"><div class="label">Abdomen - Inspection</div><div class="value">Distended, particularly in left iliac fossa. No visible peristalsis. No caput medusae.</div></div>
+        <div class="info-item"><div class="label">Abdomen - Palpation</div><div class="value">Firm, irregular mass palpable in left iliac fossa. Mild generalised tenderness. No guarding.</div></div>
+        <div class="info-item"><div class="label">Percussion</div><div class="value">Dull in left iliac fossa over mass. Shifting dullness positive - suggesting co-existing ascites.</div></div>
+        <div class="info-item"><div class="label">Digital Rectal Exam</div><div class="value">Hard irregular mass palpable anteriorly. Mucus on glove. Haeme positive stool.</div></div>
+        <div class="info-item"><div class="label">Other</div><div class="value">Ankle oedema mild bilaterally. No hepatomegaly. No splenomegaly.</div></div>
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="showDecision(2)">Make Your Diagnosis</button>
+      </div>
+    </div>
+
+    <div class="decision-box" id="c2-decision" style="display:none;">
+      <div class="decision-label">Clinical Decision Point</div>
+      <h3>What is the most likely diagnosis?</h3>
+      <div class="decision-options">
+        <button class="decision-btn" onclick="answerCase(2, this, false, 'Diverticular disease can cause left iliac fossa symptoms and change in bowel habit, but would not typically cause a palpable mass on DRE, significant weight loss, or ascites. The family history and progressive nature are more sinister.')">Complicated diverticular disease</button>
+        <button class="decision-btn" onclick="answerCase(2, this, false, 'Ovarian cancer must be considered - especially given the family history and ascites. However, the DRE finding of an anterior rectal mass and the ribbon stools point more directly to a colorectal primary. Both should be on the differential and imaging will be key.')">Ovarian carcinoma</button>
+        <button class="decision-btn" onclick="answerCase(2, this, true, 'Correct. The combination of change in bowel habit, rectal bleeding mixed with stool, 8kg weight loss, palpable LIF mass, positive DRE with haeme-positive stool, ascites, and strong family history is highly suspicious for colorectal carcinoma with likely peritoneal involvement causing malignant ascites.')">Colorectal carcinoma with malignant ascites</button>
+        <button class="decision-btn" onclick="answerCase(2, this, false, 'Irritable bowel syndrome does not cause weight loss, palpable masses, haeme-positive stool, or ascites. This presentation has multiple red flag features that exclude a functional diagnosis.')">Irritable bowel syndrome</button>
+      </div>
+      <div class="feedback-box" id="c2-feedback"></div>
+    </div>
+
+    <div class="panel" id="c2-investigations">
+      <div class="panel-label">Investigation Results</div>
+      <h3>Bloods and Imaging</h3>
+      <table class="results-table">
+        <tr><th>Test</th><th>Result</th><th>Reference Range</th></tr>
+        <tr><td>Haemoglobin</td><td class="result-abnormal">91 g/L</td><td>120-160 g/L</td></tr>
+        <tr><td>MCV</td><td class="result-abnormal">72 fL</td><td>80-100 fL</td></tr>
+        <tr><td>Ferritin</td><td class="result-abnormal">4 ug/L</td><td>12-150 ug/L</td></tr>
+        <tr><td>CEA</td><td class="result-abnormal">148 ug/L</td><td>&lt;5 ug/L</td></tr>
+        <tr><td>CA-125</td><td class="result-borderline">62 U/mL</td><td>&lt;35 U/mL</td></tr>
+        <tr><td>Albumin</td><td class="result-abnormal">26 g/L</td><td>35-50 g/L</td></tr>
+        <tr><td>LFTs</td><td class="result-borderline">Mildly elevated ALP 168 U/L</td><td>30-130 U/L</td></tr>
+        <tr><td>Ascitic tap (SAAG)</td><td class="result-abnormal">0.6 g/dL</td><td>SAAG &lt;1.1 = non-portal cause</td></tr>
+        <tr><td>CT Chest/Abdomen/Pelvis</td><td colspan="2">Large irregular mass in sigmoid colon with local invasion. Multiple peritoneal deposits consistent with peritoneal carcinomatosis. Small liver metastases. Moderate volume ascites. No lung metastases.</td></tr>
+        <tr><td>Colonoscopy + biopsy</td><td colspan="2">Obstructing, ulcerating mass at 18cm from anal margin. Biopsy: moderately differentiated adenocarcinoma.</td></tr>
+      </table>
+      <div class="action-row" style="margin-top:16px;">
+        <button class="btn-primary" onclick="revealPanel('c2-diagnosis', 'p2s5', 2)">Reveal Diagnosis and Teaching Points</button>
+      </div>
+    </div>
+
+    <div class="panel" id="c2-diagnosis">
+      <div class="diagnosis-card">
+        <div class="dx-label">Final Diagnosis</div>
+        <h2>Colorectal Adenocarcinoma - Stage IV</h2>
+        <p style="color:var(--text-muted);">Sigmoid colon primary with peritoneal carcinomatosis, hepatic metastases, and malignant ascites. Iron deficiency anaemia secondary to chronic occult blood loss.</p>
+      </div>
+      <div class="teaching-section key">
+        <h4>Key Learning Points</h4>
+        <ul>
+          <li>SAAG less than 1.1 g/dL suggests a non-portal hypertension cause of ascites - think malignancy, infection (TB), pancreatitis, or nephrotic syndrome.</li>
+          <li>Microcytic hypochromic anaemia (low MCV, low ferritin) in an older patient with change in bowel habit is colorectal cancer until proven otherwise.</li>
+          <li>CEA is a tumour marker used for monitoring response to treatment and detecting recurrence - not for primary diagnosis, but markedly elevated levels support malignancy.</li>
+          <li>Right-sided colonic tumours tend to cause iron deficiency anaemia and vague symptoms. Left-sided tumours (as here) cause change in bowel habit, ribbon stools, and obstruction.</li>
+          <li>Two-week-wait (2WW) criteria for colorectal cancer referral: change in bowel habit, rectal bleeding, unexplained weight loss, anaemia, palpable mass, or aged over 60 with any of the above.</li>
+        </ul>
+      </div>
+      <div class="teaching-section pitfall">
+        <h4>Common Exam Pitfalls</h4>
+        <ul>
+          <li>Do not attribute rectal bleeding to haemorrhoids without excluding malignancy in patients over 50 or those with red flag features.</li>
+          <li>CA-125 is raised here but this does not confirm ovarian cancer - it can be elevated in any cause of peritoneal inflammation or ascites including colorectal metastases.</li>
+          <li>Hypoalbuminaemia here reflects cancer cachexia and malnutrition - not liver failure or nephrotic syndrome.</li>
+        </ul>
+      </div>
+      <div class="teaching-section redflag">
+        <h4>Red Flags Requiring Urgent Referral</h4>
+        <ul>
+          <li>Rectal bleeding with change in bowel habit in any age group.</li>
+          <li>Unexplained iron deficiency anaemia in a post-menopausal woman or any male.</li>
+          <li>Palpable abdominal or rectal mass.</li>
+          <li>Unexplained weight loss greater than 5% body weight over 3 months.</li>
+        </ul>
+      </div>
+      <div class="teaching-section mgmt">
+        <h4>Management Principles</h4>
+        <ul>
+          <li>Urgent oncology MDT referral. Staging CT already performed.</li>
+          <li>Stage IV disease: palliative intent likely - FOLFOX or FOLFIRI chemotherapy regimens.</li>
+          <li>Stenting or defunctioning colostomy if obstruction develops.</li>
+          <li>Symptomatic ascites: repeated therapeutic paracentesis. Avoid spironolactone (malignant ascites does not respond).</li>
+          <li>Supportive care: nutritional support, analgesia, palliative care input.</li>
+        </ul>
+      </div>
+      <div class="analogy-box">
+        Teaching analogy: Think of malignant ascites like a leaky tap that you cannot turn off from the outside. In cirrhosis, treating portal hypertension reduces the pressure driving fluid out. In malignancy, the peritoneal deposits are the tap itself - until the cancer is treated, the fluid keeps coming back.
+      </div>
+      <div class="action-row" style="margin-top:20px;">
+        <button class="btn-next-case" onclick="goToCase(3)">Next Case &rarr;</button>
+        <button class="btn-secondary" onclick="showHome()">Back to Home</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== CASE 3 ==================== -->
+  <div class="case-screen case-3" id="case3">
+
+    <div class="case-header-card">
+      <div class="case-tag">Case 3 - Acute Abdominal Pain</div>
+      <div class="patient-banner">
+        <div class="patient-avatar">&#128105;</div>
+        <div class="patient-info">
+          <h2>Priya, 26 years old</h2>
+          <p>Brought in by ambulance with sudden onset right iliac fossa pain, onset 2 hours ago. GCS 15 on arrival.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-track" id="prog3">
+      <div class="progress-step active" id="p3s1">History</div>
+      <div class="progress-step" id="p3s2">Examination</div>
+      <div class="progress-step" id="p3s3">Decision</div>
+      <div class="progress-step" id="p3s4">Investigations</div>
+      <div class="progress-step" id="p3s5">Diagnosis</div>
+    </div>
+
+    <div class="panel visible" id="c3-history">
+      <div class="panel-label">Presenting History</div>
+      <h3>History of Presenting Complaint</h3>
+      <p>Priya presents with sudden onset severe right iliac fossa pain that started 2 hours ago. She describes the pain as sharp, 9/10 severity, with radiation to her right shoulder tip. She feels dizzy and has vomited once. She is visibly distressed.</p>
+      <div class="info-grid">
+        <div class="info-item"><div class="label">Gynaecological History</div><div class="value">LMP 6 weeks ago. Periods normally regular (28-day cycle). Sexually active. Not using contraception. One previous pregnancy (miscarriage at 8 weeks, 2 years ago).</div></div>
+        <div class="info-item"><div class="label">Associated Symptoms</div><div class="value">Dizziness on standing. Shoulder tip pain (right). Nausea. Vaginal spotting noted this morning.</div></div>
+        <div class="info-item"><div class="label">Past Medical History</div><div class="value">Chlamydia infection treated 3 years ago. Pelvic inflammatory disease treated 2 years ago (same time as miscarriage).</div></div>
+        <div class="info-item"><div class="label">Drug History</div><div class="value">No regular medications. No allergies.</div></div>
+        <div class="info-item"><div class="label">Social History</div><div class="value">Works as a nurse. Lives with partner. Non-smoker. Occasional alcohol.</div></div>
+        <div class="info-item"><div class="label">Systems Review</div><div class="value">No urinary symptoms. No bowel change. No fever reported.</div></div>
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="revealPanel('c3-exam', 'p3s2', 3)">Proceed to Examination</button>
+      </div>
+    </div>
+
+    <div class="panel" id="c3-exam">
+      <div class="panel-label">Clinical Examination</div>
+      <h3>Examination Findings</h3>
+      <div class="vitals-row">
+        <div class="vital-chip abnormal">HR 118 bpm</div>
+        <div class="vital-chip abnormal">BP 88/54 mmHg</div>
+        <div class="vital-chip borderline">RR 22</div>
+        <div class="vital-chip borderline">SpO2 96%</div>
+        <div class="vital-chip">Temp 36.9C</div>
+      </div>
+      <div class="info-grid" style="margin-top:14px;">
+        <div class="info-item"><div class="label">General</div><div class="value">Pale, diaphoretic, visibly in pain. Anxious. GCS 15 but agitated.</div></div>
+        <div class="info-item"><div class="label">Abdomen - Inspection</div><div class="value">Flat. No distension. Guarding visible on right side.</div></div>
+        <div class="info-item"><div class="label">Abdomen - Palpation</div><div class="value">Exquisite tenderness in RIF. Guarding and rebound tenderness. Generalised peritonism developing.</div></div>
+        <div class="info-item"><div class="label">Pelvic Examination</div><div class="value">Cervical excitation marked. Adnexal tenderness on right. Closed cervical os. Minimal dark blood in vault.</div></div>
+        <div class="info-item"><div class="label">Shoulder Tip</div><div class="value">Right shoulder tip tenderness on palpation - consistent with diaphragmatic irritation from blood in peritoneum.</div></div>
+        <div class="info-item"><div class="label">Postural BP</div><div class="value">Significant postural drop on standing - haemodynamic instability confirmed.</div></div>
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="showDecision(3)">Make Your Diagnosis</button>
+      </div>
+    </div>
+
+    <div class="decision-box" id="c3-decision" style="display:none;">
+      <div class="decision-label">Clinical Decision Point</div>
+      <h3>What is the most likely diagnosis?</h3>
+      <div class="decision-options">
+        <button class="decision-btn" onclick="answerCase(3, this, false, 'Appendicitis is on the differential for RIF pain but does not explain haemodynamic instability, shoulder tip pain, vaginal bleeding, missed period, or cervical excitation. This patient is haemodynamically unstable - you must exclude ectopic pregnancy first.')">Acute appendicitis</button>
+        <button class="decision-btn" onclick="answerCase(3, this, false, 'Ovarian cyst rupture is possible but would not typically cause this degree of haemodynamic instability or cervical excitation. The 6-week amenorrhoea, prior PID, prior chlamydia, and shoulder tip pain in an unstable patient must prompt immediate consideration of ruptured ectopic.')">Ruptured ovarian cyst</button>
+        <button class="decision-btn" onclick="answerCase(3, this, true, 'Correct. This is a ruptured ectopic pregnancy until proven otherwise. LMP 6 weeks ago, prior PID/chlamydia (tubal damage), shoulder tip pain (diaphragmatic irritation from haemoperitoneum), cervical excitation, haemodynamic instability (HR 118, BP 88/54) and vaginal bleeding. This is a surgical emergency.')">Ruptured ectopic pregnancy</button>
+        <button class="decision-btn" onclick="answerCase(3, this, false, 'PID causes pelvic pain and cervical excitation but does not typically cause haemodynamic shock, shoulder tip pain, or missed period. While PID is in the history, this acute presentation with cardiovascular compromise requires ectopic to be excluded urgently.')">Pelvic inflammatory disease</button>
+      </div>
+      <div class="feedback-box" id="c3-feedback"></div>
+    </div>
+
+    <div class="panel" id="c3-investigations">
+      <div class="panel-label">Investigation Results</div>
+      <h3>Bedside and Bloods</h3>
+      <table class="results-table">
+        <tr><th>Test</th><th>Result</th><th>Comment</th></tr>
+        <tr><td>Urine bHCG (bedside)</td><td class="result-abnormal">POSITIVE</td><td>Confirms pregnancy</td></tr>
+        <tr><td>Serum bHCG</td><td class="result-abnormal">3,840 IU/L</td><td>Positive. No intrauterine gestational sac seen on USS</td></tr>
+        <tr><td>Haemoglobin</td><td class="result-abnormal">78 g/L</td><td>Acute haemorrhage - may not reflect true loss yet</td></tr>
+        <tr><td>Group and Save</td><td colspan="2">Urgent - O negative blood requested while awaiting</td></tr>
+        <tr><td>Clotting</td><td class="result-borderline">PT 14.2 seconds</td><td>Upper limit - monitor for DIC</td></tr>
+        <tr><td>Bedside FAST USS</td><td class="result-abnormal">Free fluid in pouch of Douglas and paracolic gutters</td><td>Haemoperitoneum confirmed</td></tr>
+        <tr><td>Formal USS (transvaginal)</td><td class="result-abnormal">No intrauterine gestational sac. Right adnexal heterogeneous mass 3.2cm. Large volume free fluid consistent with haemorrhage.</td><td>Ectopic confirmed</td></tr>
+      </table>
+      <div class="action-row" style="margin-top:16px;">
+        <button class="btn-primary" onclick="revealPanel('c3-diagnosis', 'p3s5', 3)">Reveal Diagnosis and Teaching Points</button>
+      </div>
+    </div>
+
+    <div class="panel" id="c3-diagnosis">
+      <div class="diagnosis-card">
+        <div class="dx-label">Final Diagnosis</div>
+        <h2>Ruptured Ectopic Pregnancy</h2>
+        <p style="color:var(--text-muted);">Right fallopian tube. Haemoperitoneum with haemodynamic compromise. Surgical emergency requiring immediate laparoscopy or laparotomy.</p>
+      </div>
+      <div class="teaching-section key">
+        <h4>Key Learning Points</h4>
+        <ul>
+          <li>Ectopic pregnancy must be excluded in any woman of reproductive age presenting with abdominal pain - regardless of contraceptive history or reported last period. A urine bHCG takes 2 minutes.</li>
+          <li>Risk factors for ectopic: previous ectopic, previous PID or chlamydia, tubal surgery, IUD in situ, assisted conception, smoking, previous miscarriage.</li>
+          <li>Shoulder tip pain is caused by diaphragmatic irritation from blood in the peritoneum - a sign of significant haemoperitoneum and impending haemorrhagic shock.</li>
+          <li>A bHCG of greater than 1,500 IU/L with no intrauterine gestational sac on transvaginal USS is diagnostic of ectopic until proven otherwise.</li>
+          <li>Cervical excitation (pain on moving the cervix) is caused by traction on peritoneum - present in any cause of pelvic peritonism including ectopic and PID.</li>
+        </ul>
+      </div>
+      <div class="teaching-section pitfall">
+        <h4>Common Exam Pitfalls</h4>
+        <ul>
+          <li>Haemoglobin may be near-normal in the acute phase of haemorrhage - haemodilution takes time. Do not be falsely reassured by an early Hb result.</li>
+          <li>A negative bedside urine bHCG essentially excludes ectopic - but in very early pregnancy the urine test can be falsely negative. Serum bHCG is more sensitive.</li>
+          <li>Ectopic can be managed medically (methotrexate) only in haemodynamically stable, compliant patients with small unruptured ectopics and falling bHCG. A ruptured ectopic with shock is always surgical.</li>
+        </ul>
+      </div>
+      <div class="teaching-section redflag">
+        <h4>Red Flags - This Is a Surgical Emergency</h4>
+        <ul>
+          <li>Haemodynamic instability (hypotension, tachycardia) with positive bHCG = ruptured ectopic until proven otherwise. Call the on-call gynaecology team immediately.</li>
+          <li>Do not delay resuscitation or surgery awaiting formal imaging if the patient is haemodynamically compromised.</li>
+          <li>Two large-bore IV cannulae, aggressive fluid resuscitation, cross-match, urgent theatre.</li>
+        </ul>
+      </div>
+      <div class="teaching-section mgmt">
+        <h4>Management Principles</h4>
+        <ul>
+          <li>ABCDE approach immediately. IV access x2. Fluid resuscitation. O negative blood if cross-match not available.</li>
+          <li>Urgent gynaecology review and theatre booking.</li>
+          <li>Laparoscopic salpingectomy (or salpingotomy if contralateral tube damaged).</li>
+          <li>Anti-D immunoglobulin if patient is Rhesus negative.</li>
+          <li>Post-operative counselling regarding future fertility and recurrence risk.</li>
+        </ul>
+      </div>
+      <div class="analogy-box">
+        Teaching analogy: Think of the fallopian tube as a narrow corridor - a pregnancy trying to grow in it is like trying to inflate a balloon inside a drainpipe. Eventually the pipe ruptures. The blood that spills into the abdomen rises to the diaphragm under gravity when the patient lies flat, irritating the phrenic nerve - which is why she feels pain in her right shoulder.
+      </div>
+      <div class="action-row" style="margin-top:20px;">
+        <button class="btn-next-case" onclick="goToCase(4)">Next Case &rarr;</button>
+        <button class="btn-secondary" onclick="showHome()">Back to Home</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== CASE 4 ==================== -->
+  <div class="case-screen case-4" id="case4">
+
+    <div class="case-header-card">
+      <div class="case-tag">Case 4 - Acute Abdominal Pain</div>
+      <div class="patient-banner">
+        <div class="patient-avatar">&#128116;</div>
+        <div class="patient-info">
+          <h2>Mark, 45 years old</h2>
+          <p>Self-presented to ED with 12-hour history of severe epigastric pain and repeated vomiting.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-track" id="prog4">
+      <div class="progress-step active" id="p4s1">History</div>
+      <div class="progress-step" id="p4s2">Examination</div>
+      <div class="progress-step" id="p4s3">Decision</div>
+      <div class="progress-step" id="p4s4">Investigations</div>
+      <div class="progress-step" id="p4s5">Diagnosis</div>
+    </div>
+
+    <div class="panel visible" id="c4-history">
+      <div class="panel-label">Presenting History</div>
+      <h3>History of Presenting Complaint</h3>
+      <p>Mark presents with a 12-hour history of severe epigastric pain radiating through to his back. The pain started after a heavy night of drinking at a work function. It is constant, 8/10 severity, and partially relieved by sitting forward. He has vomited 6 times and is unable to tolerate oral fluids.</p>
+      <div class="info-grid">
+        <div class="info-item"><div class="label">Pain Character</div><div class="value">Epigastric, boring in nature, radiates to back. Worse lying flat, eased by sitting forward. No radiation to shoulder. No pleuritic component.</div></div>
+        <div class="info-item"><div class="label">Alcohol History</div><div class="value">Drinks 25-30 units/week. Binge drinking pattern. Has had similar but milder episodes twice before, attributed to "bad stomach."</div></div>
+        <div class="info-item"><div class="label">Past Medical History</div><div class="value">Hyperlipidaemia (on atorvastatin). No previous pancreatitis diagnosed. No gallstones known.</div></div>
+        <div class="info-item"><div class="label">Drug History</div><div class="value">Atorvastatin 40mg OD. No thiazide diuretics. No steroids.</div></div>
+        <div class="info-item"><div class="label">Social History</div><div class="value">Sales manager. High stress job. Smokes 10/day. Married, two children.</div></div>
+        <div class="info-item"><div class="label">Systems Review</div><div class="value">No jaundice. No dark urine (today). No change in bowel habit. Fever at home (felt hot and shivery).</div></div>
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="revealPanel('c4-exam', 'p4s2', 4)">Proceed to Examination</button>
+      </div>
+    </div>
+
+    <div class="panel" id="c4-exam">
+      <div class="panel-label">Clinical Examination</div>
+      <h3>Examination Findings</h3>
+      <div class="vitals-row">
+        <div class="vital-chip abnormal">HR 106 bpm</div>
+        <div class="vital-chip borderline">BP 108/72 mmHg</div>
+        <div class="vital-chip borderline">RR 20</div>
+        <div class="vital-chip borderline">SpO2 95%</div>
+        <div class="vital-chip abnormal">Temp 38.4C</div>
+      </div>
+      <div class="info-grid" style="margin-top:14px;">
+        <div class="info-item"><div class="label">General</div><div class="value">Distressed and diaphoretic. Adopts a flexed, forward-leaning position on the trolley. Flushed.</div></div>
+        <div class="info-item"><div class="label">Abdomen - Inspection</div><div class="value">Mildly distended epigastrium. No jaundice. No caput medusae. No bruising visible initially.</div></div>
+        <div class="info-item"><div class="label">Abdomen - Palpation</div><div class="value">Severe epigastric and periumbilical tenderness. Guarding present. Bowel sounds reduced. No rebound.</div></div>
+        <div class="info-item"><div class="label">Special Signs</div><div class="value">Grey Turner sign: bruising noted in left flank. Cullen sign: periumbilical bruising. Both indicate retroperitoneal haemorrhage - severe disease.</div></div>
+        <div class="info-item"><div class="label">Respiratory</div><div class="value">Dullness at left base on percussion. Reduced air entry left base - pleural effusion.</div></div>
+        <div class="info-item"><div class="label">Hydration</div><div class="value">Mucous membranes dry. Reduced skin turgor. Urine output less than 0.5 mL/kg/hr since admission.</div></tr>
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="showDecision(4)">Make Your Diagnosis</button>
+      </div>
+    </div>
+
+    <div class="decision-box" id="c4-decision" style="display:none;">
+      <div class="decision-label">Clinical Decision Point</div>
+      <h3>What is the most likely diagnosis?</h3>
+      <div class="decision-options">
+        <button class="decision-btn" onclick="answerCase(4, this, false, 'Peptic ulcer disease can cause severe epigastric pain, but back radiation, vomiting, flank bruising, pleural effusion, and fever after alcohol excess make this a much more severe inflammatory process. Grey Turner and Cullen signs are specific to retroperitoneal haemorrhage as seen in severe pancreatitis.')">Perforated peptic ulcer</button>
+        <button class="decision-btn" onclick="answerCase(4, this, true, 'Correct. Severe epigastric pain radiating to the back, onset after alcohol binge, persistent vomiting, fever, tachycardia, Grey Turner sign, Cullen sign, left pleural effusion, and reduced bowel sounds are all consistent with acute severe pancreatitis. Grey Turner and Cullen signs indicate retroperitoneal haemorrhage and suggest necrotising pancreatitis.')">Acute severe pancreatitis</button>
+        <button class="decision-btn" onclick="answerCase(4, this, false, 'Acute cholecystitis typically causes right upper quadrant pain, Murphy sign positive, and is associated with gallstones. It would not typically cause back radiation of this severity, Grey Turner/Cullen signs, or pleural effusion. However, gallstone pancreatitis must be excluded.')">Acute cholecystitis</button>
+        <button class="decision-btn" onclick="answerCase(4, this, false, 'Aortic dissection can cause severe back pain and should be on the differential in a 45-year-old male, but the epigastric location, onset after alcohol, vomiting, fever, and flank bruising point more specifically to pancreatitis. Dissection would typically cause tearing pain and pulse deficits.')">Aortic dissection</button>
+      </div>
+      <div class="feedback-box" id="c4-feedback"></div>
+    </div>
+
+    <div class="panel" id="c4-investigations">
+      <div class="panel-label">Investigation Results</div>
+      <h3>Bloods and Imaging</h3>
+      <table class="results-table">
+        <tr><th>Test</th><th>Result</th><th>Reference Range</th></tr>
+        <tr><td>Serum Lipase</td><td class="result-abnormal">1,840 U/L</td><td>&lt;60 U/L (greater than 3x ULN diagnostic)</td></tr>
+        <tr><td>Serum Amylase</td><td class="result-abnormal">1,120 U/L</td><td>&lt;100 U/L</td></tr>
+        <tr><td>WBC</td><td class="result-abnormal">18.4 x10^9/L</td><td>4-11 x10^9/L</td></tr>
+        <tr><td>CRP</td><td class="result-abnormal">312 mg/L</td><td>&lt;5 mg/L</td></tr>
+        <tr><td>Haematocrit</td><td class="result-abnormal">0.52</td><td>0.40-0.52 (haemoconcentration)</td></tr>
+        <tr><td>Calcium</td><td class="result-abnormal">1.88 mmol/L</td><td>2.2-2.6 mmol/L</td></tr>
+        <tr><td>Glucose</td><td class="result-abnormal">14.2 mmol/L</td><td>4-6 mmol/L (fasting)</td></tr>
+        <tr><td>LDH</td><td class="result-abnormal">780 U/L</td><td>140-280 U/L</td></tr>
+        <tr><td>Bilirubin</td><td class="result-borderline">24 umol/L</td><td>3-17 umol/L</td></tr>
+        <tr><td>Triglycerides</td><td class="result-abnormal">8.4 mmol/L</td><td>&lt;1.7 mmol/L</td></tr>
+        <tr><td>CT Abdomen with contrast</td><td colspan="2">Oedematous, enlarged pancreas with peripancreatic fat stranding. Areas of non-enhancement (necrosis) - CTSI Grade D/E. Left pleural effusion. No gallstones on CT.</td></tr>
+        <tr><td>USS Abdomen</td><td colspan="2">No gallstones. Common bile duct normal calibre. Confirms pancreatic oedema.</td></tr>
+      </table>
+      <div class="action-row" style="margin-top:16px;">
+        <button class="btn-primary" onclick="revealPanel('c4-diagnosis', 'p4s5', 4)">Reveal Diagnosis and Teaching Points</button>
+      </div>
+    </div>
+
+    <div class="panel" id="c4-diagnosis">
+      <div class="diagnosis-card">
+        <div class="dx-label">Final Diagnosis</div>
+        <h2>Acute Severe Pancreatitis</h2>
+        <p style="color:var(--text-muted);">Alcohol-induced. CT Severity Index Grade D/E. Complicated by pancreatic necrosis, left pleural effusion, hypocalcaemia, hyperglycaemia, and haemodynamic compromise. Glasgow Severity Score: 5/8 - severe disease.</p>
+      </div>
+      <div class="teaching-section key">
+        <h4>Key Learning Points</h4>
+        <ul>
+          <li>Lipase is more sensitive and specific for acute pancreatitis than amylase. Amylase can be elevated in many other conditions (salivary gland disease, perforated ulcer, intestinal ischaemia).</li>
+          <li>Causes of acute pancreatitis - mnemonic GET SMASHED: Gallstones, Ethanol, Trauma, Steroids, Mumps, Autoimmune, Scorpion venom, Hyperlipidaemia/Hypercalcaemia, ERCP, Drugs.</li>
+          <li>Grey Turner sign (flank bruising) and Cullen sign (periumbilical bruising) indicate retroperitoneal haemorrhage - classically associated with necrotising haemorrhagic pancreatitis. Both are late signs (24-48 hours).</li>
+          <li>Glasgow Severity Score (IMRIE) - 8 criteria assessed at 48 hours: PaO2 below 8 kPa, age over 55, WBC over 15, calcium below 2.0, urea over 16, LDH over 600, albumin below 32, glucose over 10. Score of 3 or more = severe.</li>
+          <li>Hypocalcaemia in pancreatitis is caused by saponification - free fatty acids released by lipase bind calcium in the retroperitoneum.</li>
+        </ul>
+      </div>
+      <div class="teaching-section pitfall">
+        <h4>Common Exam Pitfalls</h4>
+        <ul>
+          <li>Amylase can be normal in hypertriglyceridaemia-induced pancreatitis (as here - triglycerides interfere with the assay). Always check lipase.</li>
+          <li>Gallstones are the most common cause overall. Alcohol is second. Always perform an USS to exclude gallstones as the cause even if there is an alcohol history.</li>
+          <li>CT should not be performed within 48-72 hours of onset unless the diagnosis is in doubt - early CT may underestimate the extent of necrosis.</li>
+        </ul>
+      </div>
+      <div class="teaching-section redflag">
+        <h4>Complications to Monitor For</h4>
+        <ul>
+          <li>Pancreatic necrosis - non-enhancing pancreatic tissue on CT with contrast. Risk of superinfection (infected necrosis) - highest mortality.</li>
+          <li>Pseudocyst formation - fluid collection developing over weeks. May require drainage.</li>
+          <li>ARDS - pancreatitis is a major cause of systemic inflammatory response and acute lung injury.</li>
+          <li>Multiorgan failure - renal, respiratory, cardiovascular. Main cause of death in severe pancreatitis.</li>
+          <li>Hypocalcaemia leading to tetany, arrhythmia.</li>
+        </ul>
+      </div>
+      <div class="teaching-section mgmt">
+        <h4>Management Principles</h4>
+        <ul>
+          <li>Aggressive IV fluid resuscitation - Hartmann's solution preferred over normal saline. 250-500 mL/hr initially.</li>
+          <li>Nil by mouth initially. Early enteral nutrition (nasojejunal) if tolerating - do NOT starve for prolonged periods.</li>
+          <li>Analgesia - IV opioids. Do not withhold analgesia.</li>
+          <li>HDU/ITU admission if Glasgow score 3 or more or organ dysfunction present.</li>
+          <li>Antibiotics only if infected necrosis suspected - not routine prophylaxis.</li>
+          <li>ERCP if gallstone pancreatitis with ongoing biliary obstruction.</li>
+          <li>Alcohol cessation and long-term follow-up.</li>
+        </ul>
+      </div>
+      <div class="analogy-box">
+        Teaching analogy: The pancreas is like a factory that makes powerful digestive enzymes - normally they are only activated once they reach the small intestine. In pancreatitis, the factory explodes and those enzymes activate inside the pancreas itself, digesting the gland from within. The fire spreads to surrounding tissue, blood vessels, and eventually the whole body if not controlled - which is why systemic complications like ARDS and renal failure occur.
+      </div>
+      <div class="action-row" style="margin-top:20px;">
+        <button class="btn-next-case" onclick="showComplete()">Complete All Cases &rarr;</button>
+        <button class="btn-secondary" onclick="showHome()">Back to Home</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- COMPLETE -->
+  <div class="complete-screen" id="completeScreen">
+    <h1>All Cases Complete</h1>
+    <p style="color:var(--text-muted); margin-bottom:8px;">Well done. Here is your final score:</p>
+    <div class="score-display"><span id="finalScore">0</span> / 4</div>
+    <p style="color:var(--text-muted); max-width:480px; margin:0 auto 32px;">Review any cases you found challenging using the navigation above. Focus on the red flag features and investigation interpretation for each diagnosis.</p>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn-primary" onclick="showHome()">Back to Home</button>
+      <button class="btn-secondary" onclick="resetAll()">Reset All Cases</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let score = 0;
+  let caseAnswered = [false, false, false, false];
+  let currentCase = 0;
+
+  function showHome() {
+    document.querySelectorAll('.case-screen, .home-screen, .complete-screen').forEach(el => el.classList.remove('visible'));
+    document.getElementById('homeScreen').classList.add('visible');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.nav-btn')[0].classList.add('active');
+  }
+
+  function goToCase(n) {
+    document.querySelectorAll('.case-screen, .home-screen, .complete-screen').forEach(el => el.classList.remove('visible'));
+    document.getElementById('case' + n).classList.add('visible');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.nav-btn')[n].classList.add('active');
+    currentCase = n;
+  }
+
+  function showComplete() {
+    document.querySelectorAll('.case-screen, .home-screen, .complete-screen').forEach(el => el.classList.remove('visible'));
+    document.getElementById('completeScreen').classList.add('visible');
+    document.getElementById('finalScore').textContent = score;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  }
+
+  function revealPanel(panelId, stepId, caseNum) {
+    const panel = document.getElementById(panelId);
+    panel.classList.add('visible');
+    const step = document.getElementById(stepId);
+    step.classList.add('active');
+    const allSteps = document.querySelectorAll('#prog' + caseNum + ' .progress-step');
+    allSteps.forEach(s => {
+      if (s.classList.contains('active') && s !== step) {
+        s.classList.remove('active');
+        s.classList.add('done');
+      }
+    });
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function showDecision(caseNum) {
+    const dec = document.getElementById('c' + caseNum + '-decision');
+    dec.style.display = 'block';
+    const step = document.getElementById('p' + caseNum + 's3');
+    step.classList.add('active');
+    const allSteps = document.querySelectorAll('#prog' + caseNum + ' .progress-step');
+    allSteps.forEach(s => {
+      if (s.classList.contains('active') && s !== step) {
+        s.classList.remove('active');
+        s.classList.add('done');
+      }
+    });
+    dec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function answerCase(caseNum, btn, isCorrect, feedback) {
+    if (caseAnswered[caseNum - 1]) return;
+    caseAnswered[caseNum - 1] = true;
+
+    const btns = btn.parentElement.querySelectorAll('.decision-btn');
+    btns.forEach(b => b.disabled = true);
+
+    const fb = document.getElementById('c' + caseNum + '-feedback');
+
+    if (isCorrect) {
+      btn.classList.add('correct');
+      score++;
+      document.getElementById('scoreDisplay').textContent = score;
+      fb.className = 'feedback-box show correct-fb';
+      fb.textContent = feedback;
+    } else {
+      btn.classList.add('incorrect');
+      btns.forEach(b => {
+        if (b.onclick && b.onclick.toString().includes('true,')) {
+          b.classList.add('reveal-correct');
+        }
+      });
+      fb.className = 'feedback-box show incorrect-fb';
+      fb.textContent = feedback;
+    }
+
+    setTimeout(() => {
+      revealPanel('c' + caseNum + '-investigations', 'p' + caseNum + 's4', caseNum);
+    }, 800);
+  }
+
+  function resetAll() {
+    score = 0;
+    caseAnswered = [false, false, false, false];
+    document.getElementById('scoreDisplay').textContent = 0;
+
+    for (let c = 1; c <= 4; c++) {
+      document.querySelectorAll('#case' + c + ' .panel').forEach((p, i) => {
+        p.classList.remove('visible');
+        if (i === 0) p.classList.add('visible');
+      });
+      const dec = document.getElementById('c' + c + '-decision');
+      if (dec) dec.style.display = 'none';
+      const fb = document.getElementById('c' + c + '-feedback');
+      if (fb) { fb.className = 'feedback-box'; fb.textContent = ''; }
+      document.querySelectorAll('#prog' + c + ' .progress-step').forEach((s, i) => {
+        s.classList.remove('active', 'done');
+        if (i === 0) s.classList.add('active');
+      });
+      document.querySelectorAll('#case' + c + ' .decision-btn').forEach(b => {
+        b.disabled = false;
+        b.classList.remove('correct', 'incorrect', 'reveal-correct');
+      });
+    }
+    showHome();
+  }
+</script>
+</body>
+</html>
